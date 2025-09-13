@@ -1,0 +1,334 @@
+<!-- views/login.ejs -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Freight Forwarding System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #003d7a 0%, #0066cc 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .login-header h2 {
+            color: #003d7a;
+            font-weight: 600;
+        }
+        .login-header p {
+            color: #666;
+            margin-top: 10px;
+        }
+        .btn-login {
+            background: linear-gradient(135deg, #003d7a, #0066cc);
+            border: none;
+            color: white;
+            padding: 12px;
+            font-weight: 500;
+            transition: transform 0.3s;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,61,122,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h2>🚢 Freight Forwarding</h2>
+            <p>Tol Laut Management System</p>
+        </div>
+        
+        <% if (error) { %>
+            <div class="alert alert-danger" role="alert">
+                <%= error %>
+            </div>
+        <% } %>
+        
+        <form action="/login" method="POST">
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="username" name="username" required>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-login w-100">Login</button>
+        </form>
+        
+        <div class="text-center mt-3">
+            <small class="text-muted">© 2025 Freight Forwarding System</small>
+        </div>
+    </div>
+</body>
+</html>
+
+<!-- views/dashboard.ejs -->
+<% layout('layout') -%>
+<% page = 'dashboard' %>
+<% breadcrumb = 'Dashboard' %>
+
+<div class="container-fluid">
+    <h2 class="mb-4">Dashboard Overview</h2>
+    
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card">
+                <h6>Total Orders (This Month)</h6>
+                <h3><%= data ? data.totalOrders : 0 %></h3>
+                <small class="text-success">↑ 12% from last month</small>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card" style="border-left-color: #ff6b35;">
+                <h6>Pending Invoices</h6>
+                <h3><%= data ? data.pendingInvoices : 0 %></h3>
+                <small class="text-warning">Requires attention</small>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card" style="border-left-color: #28a745;">
+                <h6>Revenue (This Month)</h6>
+                <h3>Rp <%= data ? new Intl.NumberFormat('id-ID').format(data.totalRevenue) : '0' %></h3>
+                <small class="text-success">On target</small>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card" style="border-left-color: #dc3545;">
+                <h6>Expenses (This Month)</h6>
+                <h3>Rp <%= data ? new Intl.NumberFormat('id-ID').format(data.totalExpenses) : '0' %></h3>
+                <small class="text-muted">Within budget</small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts Row -->
+    <div class="row">
+        <div class="col-xl-8">
+            <div class="card custom-table">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Revenue Trend (Last 6 Months)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-4">
+            <div class="card custom-table">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/orders/new" class="btn btn-primary-custom">
+                            <i class="bi bi-plus-circle"></i> New Order
+                        </a>
+                        <a href="/invoices" class="btn btn-outline-primary">
+                            <i class="bi bi-receipt"></i> View Invoices
+                        </a>
+                        <a href="/payments/new" class="btn btn-outline-success">
+                            <i class="bi bi-credit-card"></i> Record Payment
+                        </a>
+                        <a href="/expenses/new" class="btn btn-outline-danger">
+                            <i class="bi bi-wallet2"></i> Add Expense
+                        </a>
+                        <a href="/reports/profit-loss" class="btn btn-outline-info">
+                            <i class="bi bi-graph-up"></i> View Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activities -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card custom-table">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Recent Orders</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Order No</th>
+                                <th>Customer</th>
+                                <th>Route</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ORD-202509-0001</td>
+                                <td>PT. Nusantara Logistics</td>
+                                <td>Jakarta - Makassar</td>
+                                <td>01/09/2025</td>
+                                <td>Rp 15,000,000</td>
+                                <td><span class="badge bg-warning">Processing</span></td>
+                                <td>
+                                    <a href="/orders/1" class="btn btn-sm btn-outline-primary">View</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Revenue Chart
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['April', 'May', 'June', 'July', 'August', 'September'],
+            datasets: [{
+                label: 'Revenue',
+                data: [120000000, 135000000, 125000000, 145000000, 160000000, 155000000],
+                borderColor: '#0066cc',
+                backgroundColor: 'rgba(0, 102, 204, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return 'Rp ' + value.toLocaleString('id-ID');
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+
+<!-- views/orders/index.ejs -->
+<% layout('layout') -%>
+<% page = 'orders' %>
+<% breadcrumb = 'Orders' %>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Order Management</h2>
+        <a href="/orders/new" class="btn btn-primary-custom">
+            <i class="bi bi-plus-circle"></i> New Order
+        </a>
+    </div>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-danger" role="alert">
+            <%= error %>
+        </div>
+    <% } %>
+    
+    <div class="card custom-table">
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Order No</th>
+                        <th>Customer</th>
+                        <th>Route</th>
+                        <th>Shipment Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Documents</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (orders && orders.length > 0) { %>
+                        <% orders.forEach(order => { %>
+                            <tr>
+                                <td><strong><%= order.order_no || 'N/A' %></strong></td>
+                                <td><%= order.customer_name %></td>
+                                <td><%= order.route %></td>
+                                <td><%= new Date(order.shipment_date).toLocaleDateString('id-ID') %></td>
+                                <td>Rp <%= new Intl.NumberFormat('id-ID').format(order.total_amount) %></td>
+                                <td>
+                                    <% if (order.status === 'pending') { %>
+                                        <span class="badge bg-secondary">Pending</span>
+                                    <% } else if (order.status === 'processing') { %>
+                                        <span class="badge bg-warning">Processing</span>
+                                    <% } else if (order.status === 'shipped') { %>
+                                        <span class="badge bg-info">Shipped</span>
+                                    <% } else if (order.status === 'invoiced') { %>
+                                        <span class="badge bg-primary">Invoiced</span>
+                                    <% } else if (order.status === 'completed') { %>
+                                        <span class="badge bg-success">Completed</span>
+                                    <% } else { %>
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-secondary" title="SI">SI</button>
+                                        <button type="button" class="btn btn-outline-secondary" title="SPKIC">SPKIC</button>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="/orders/<%= order.order_id %>" class="btn btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="/shipping-instruction/new/<%= order.order_id %>" class="btn btn-outline-info" title="Create SI">
+                                            <i class="bi bi-file-text"></i>
+                                        </a>
+                                        <a href="/invoices/generate/<%= order.order_id %>" class="btn btn-outline-success" title="Generate Invoice">
+                                            <i class="bi bi-receipt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="8" class="text-center">No orders found</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
